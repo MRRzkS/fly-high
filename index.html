@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hitter Protocol</title>
+<meta name="description" content="Daily volleyball hitter training — one routine, every day.">
+<meta name="theme-color" content="#0E1114">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Hitter">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Saira+Condensed:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0E1114; --panel:#171C21; --panel2:#1D242B; --line:#2A323A;
+    --bone:#E9E4D8; --dim:#8B9299; --brass:#D9A441; --brassdim:#8A6C2F;
+    --ember:#E2603F; --sage:#7FA663;
+    --disp:'Saira Condensed','Archivo',sans-serif;
+    --body:'Archivo',system-ui,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;margin:0;padding:0}
+  html,body{background:var(--ink);color:var(--bone);font-family:var(--body)}
+  body{min-height:100vh;display:flex;justify-content:center}
+  #app{width:100%;max-width:460px;padding:calc(16px + env(safe-area-inset-top)) 18px calc(36px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+  .screen{display:none;flex-direction:column;flex:1}
+  .screen.active{display:flex}
+  button{font-family:var(--body);cursor:pointer;border:none;background:none;color:var(--bone)}
+  button:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+
+  .micro{font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--dim)}
+  .micro.brass{color:var(--brass)} .micro.sage{color:var(--sage)}
+  h1.title{font-family:var(--disp);font-weight:800;font-size:46px;line-height:.95;margin-top:8px}
+  .tagline{color:var(--dim);font-size:14px;margin-top:10px;line-height:1.5}
+
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .streakcard{display:flex;align-items:center;gap:18px;margin-top:22px}
+  #streakNum{font-family:var(--disp);font-weight:800;font-size:64px;line-height:1;color:var(--dim);font-variant-numeric:tabular-nums}
+  #streakNum.alive{color:var(--brass)}
+  .streakinfo{flex:1}
+  #streakMsg{font-size:13px;color:var(--dim);margin-top:6px;line-height:1.5}
+  #streakMeta{font-size:12px;color:var(--dim);margin-top:6px}
+
+  .big{width:100%;padding:18px 20px;border-radius:14px;font-family:var(--disp);font-weight:700;font-size:20px;letter-spacing:.06em;text-transform:uppercase;transition:transform .08s;color:#12100A}
+  .big:active{transform:scale(.98)}
+  .big.brass{background:var(--brass)}
+  .big.ember{background:var(--ember)}
+  .big.sage{background:var(--sage)}
+  .big.ghost{background:var(--panel2);color:var(--bone);border:1px solid var(--line)}
+  .big.huge{padding:26px 20px;font-size:24px}
+  .big[disabled]{background:var(--panel2);color:var(--dim)}
+
+  .tip{margin-top:14px;background:var(--panel2);border:1px dashed var(--brassdim);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--dim);line-height:1.5}
+  .tip b{color:var(--brass);font-weight:600}
+
+  .laws{margin-top:26px}
+  .law{display:flex;gap:12px;align-items:baseline;border-left:2px solid var(--brassdim);padding-left:12px;margin-top:8px}
+  .law b{font-family:var(--disp);font-weight:700;font-size:15px;color:var(--brass);text-transform:uppercase;letter-spacing:.08em;min-width:68px}
+  .law span{font-size:13px;color:var(--dim);line-height:1.5}
+
+  .sleepcard{margin-top:28px}
+  #clockLine{font-size:13px;color:var(--dim);margin-top:8px}
+  .wakes{display:flex;gap:10px;margin-top:14px}
+  .wake{flex:1;background:var(--panel2);border-radius:12px;padding:14px 8px;text-align:center;border:1px solid transparent}
+  .wake.hero{border-color:var(--brassdim)}
+  .wake .t{font-family:var(--disp);font-weight:800;font-size:24px;font-variant-numeric:tabular-nums}
+  .wake .h{margin-top:4px;font-size:10px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;color:var(--dim)}
+  .wake.hero .h{color:var(--brass)}
+
+  details.datablock{margin-top:26px;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+  details.datablock summary{font-size:13px;color:var(--dim);cursor:pointer}
+  #ioArea{width:100%;margin-top:12px;background:var(--ink);border:1px solid var(--line);border-radius:8px;color:var(--bone);font-size:12px;padding:10px;min-height:64px;font-family:monospace}
+  .iorow{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .iorow button{border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--dim)}
+  .iorow button.danger{border-color:var(--ember);color:var(--ember)}
+  #ioMsg{font-size:12px;color:var(--sage);margin-top:8px;min-height:14px}
+
+  /* check screen */
+  .checkline{display:flex;align-items:center;gap:14px;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:15px;font-weight:500;width:100%;margin-top:10px;transition:border-color .15s,background .15s}
+  .checkline.on{background:var(--panel2);border-color:var(--brassdim)}
+  .box{width:26px;height:26px;border-radius:8px;flex-shrink:0;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:#12100A;font-weight:800;font-size:16px}
+  .checkline.on .box{background:var(--brass);border-color:var(--brass)}
+  .advisory{font-size:13px;color:var(--sage);line-height:1.5;margin-bottom:2px}
+  .stack{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+  .linkbtn{color:var(--dim);font-size:13px;padding:10px}
+
+  /* run screen */
+  .rail{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:4px}
+  #railFill{height:100%;width:0%;background:var(--brass);transition:width .3s}
+  .secstrip{display:flex;gap:6px;margin-top:14px}
+  .sec{flex:1;text-align:center}
+  .sec .bar{height:3px;border-radius:2px;background:var(--line);margin-bottom:6px}
+  .sec.past .bar{background:var(--brassdim)}
+  .sec.now .bar{background:var(--brass)}
+  .sec span{font-size:9px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--dim)}
+  .sec.now span{color:var(--brass)}
+  .runhead{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+  #btnExit{font-size:12px;color:var(--dim);padding:6px 0}
+  #btnExit.armed{border:1px solid var(--ember);border-radius:8px;color:var(--ember);padding:6px 10px}
+  #stepArea{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:420px;padding-top:10px}
+  .stepname{font-family:var(--disp);font-weight:800;font-size:38px;line-height:1.05;text-transform:uppercase}
+  .stepname.rest{font-size:30px;color:var(--sage)}
+  .stepdetail{color:var(--dim);font-size:15px;line-height:1.55;margin-top:10px;margin-bottom:26px}
+  .timerwrap{display:flex;flex-direction:column;align-items:center;gap:22px}
+  .ringbox{position:relative;width:230px;height:230px}
+  .ringbox svg{transform:rotate(-90deg)}
+  .ringbox .inner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ringnum{font-family:var(--disp);font-weight:800;font-size:78px;line-height:1;font-variant-numeric:tabular-nums}
+  .ringlabel{margin-top:6px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
+  .roundline{font-family:var(--disp);font-weight:700;font-size:18px;color:var(--dim);letter-spacing:.1em}
+  .btnrow{width:100%;display:flex;gap:10px}
+  .runfoot{display:flex;justify-content:space-between;align-items:center;margin-top:18px}
+  .runfoot button{color:var(--dim);font-size:13px;padding:8px}
+  .runfoot button[disabled]{color:var(--line)}
+  #stepCount{font-size:12px;color:var(--dim);font-variant-numeric:tabular-nums}
+
+  /* done screen */
+  #scr-done{justify-content:center;align-items:center;text-align:center;min-height:80vh}
+  #doneStreak{font-family:var(--disp);font-weight:800;font-size:120px;line-height:1;color:var(--brass);margin-top:18px;font-variant-numeric:tabular-nums}
+  #doneMsg{color:var(--dim);font-size:14px;line-height:1.6;margin-top:20px;max-width:300px}
+  .creed{color:var(--brassdim);font-size:13px;font-style:italic;margin-top:14px}
+  #scr-done .big{margin-top:34px}
+
+  @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ HOME ============ -->
+  <section id="scr-home" class="screen active">
+    <div style="margin-top:8px">
+      <div class="micro brass">Every day · No tools · One routine</div>
+      <h1 class="title">HITTER<br>PROTOCOL</h1>
+      <div class="tagline">The routine never changes — only the dial does.</div>
+    </div>
+
+    <div class="card streakcard">
+      <div id="streakNum">0</div>
+      <div class="streakinfo">
+        <div class="micro">Day streak</div>
+        <div id="streakMsg"></div>
+        <div id="streakMeta"></div>
+      </div>
+    </div>
+
+    <div id="installTip" class="tip" hidden>
+      Not installed yet. In Safari: tap <b>Share</b> → <b>Add to Home Screen</b>. Then open it from the icon — that is the real app.
+    </div>
+
+    <div style="margin-top:16px">
+      <button id="btnBegin" class="big brass">Begin pre-flight</button>
+    </div>
+
+    <div class="laws">
+      <div class="micro">The three laws</div>
+      <div class="law"><b>Reserve</b><span>End every set able to do two more reps.</span></div>
+      <div class="law"><b>Quiet</b><span>Jumps count only if the landing is silent.</span></div>
+      <div class="law"><b>Dial</b><span>Sick or wrecked? Same routine, half the reps.</span></div>
+    </div>
+
+    <div class="card sleepcard">
+      <div class="micro">Sleep — the body is rebuilt at night</div>
+      <div id="clockLine"></div>
+      <div class="wakes" id="wakes"></div>
+    </div>
+
+    <details class="datablock">
+      <summary>Backup &amp; data</summary>
+      <textarea id="ioArea" spellcheck="false" placeholder="Your streak data appears here as text. Save it in Notes as backup."></textarea>
+      <div class="iorow">
+        <button id="btnExport">Export</button>
+        <button id="btnImport">Import</button>
+        <button id="btnReset" class="danger">Reset all data</button>
+      </div>
+      <div id="ioMsg"></div>
+    </details>
+  </section>
+
+  <!-- ============ PRE-FLIGHT ============ -->
+  <section id="scr-check" class="screen">
+    <div style="margin-top:8px">
+      <div class="micro brass">Pre-flight</div>
+      <h1 class="title" style="font-size:36px;line-height:1">THERE ARE NO REST DAYS —<br>ONLY THE DIAL</h1>
+      <div class="tagline">Answer honestly. This decides today's effort, not whether you train.</div>
+    </div>
+    <div id="checkList" style="margin-top:12px"></div>
+    <div class="stack" id="checkActions"></div>
+    <button id="btnCheckBack" class="linkbtn" style="align-self:center">Back</button>
+  </section>
+
+  <!-- ============ RUN ============ -->
+  <section id="scr-run" class="screen">
+    <div class="rail"><div id="railFill"></div></div>
+    <div class="secstrip" id="secStrip"></div>
+    <div class="runhead">
+      <span id="runMeta" class="micro brass"></span>
+      <button id="btnExit">Exit</button>
+    </div>
+    <div id="stepArea"></div>
+    <div class="runfoot">
+      <button id="btnPrev">← Previous</button>
+      <span id="stepCount"></span>
+      <button id="btnSkip">Skip →</button>
+    </div>
+  </section>
+
+  <!-- ============ DONE ============ -->
+  <section id="scr-done" class="screen">
+    <div class="micro brass">Session complete</div>
+    <div id="doneStreak">0</div>
+    <div class="micro" style="margin-top:6px">Day streak</div>
+    <div id="doneMsg"></div>
+    <div class="creed">The routine never changes — only the dial does.</div>
+    <button id="btnHome" class="big brass" style="max-width:320px">Return home</button>
+  </section>
+
+</div>
+<script src="./app.js"></script>
+</body>
+</html>
